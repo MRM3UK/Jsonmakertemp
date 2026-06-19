@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON Maker — Majerc</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root {
+      --bg-primary: #0d0f14;
+      --bg-secondary: #13161e;
+      --bg-card: #1a1d27;
+      --bg-input: #12141c;
+      --border: #2a2d3e;
+      --border-focus: #6c63ff;
+      --accent: #6c63ff;
+      --accent-hover: #7c74ff;
+      --accent2: #00d4aa;
+      --text-primary: #e8eaf0;
+      --text-secondary: #8b8fa8;
+      --text-muted: #555870;
+      --danger: #ff4d6d;
+      --warning: #ffb830;
+      --success: #00d4aa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0d0f14 0%, #13161e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 1rem;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .logo-text { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); }
+    .logo-sub { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .header-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #8a83ff); color: #fff; }
+    .btn-primary:hover { background: linear-gradient(135deg, var(--accent-hover), #9a94ff); box-shadow: 0 0 16px rgba(108,99,255,0.4); }
+    .btn-success { background: linear-gradient(135deg, var(--success), #00b899); color: #000; }
+    .btn-success:hover { box-shadow: 0 0 16px rgba(0,212,170,0.4); }
+    .btn-danger { background: rgba(255,77,109,0.15); color: var(--danger); border: 1px solid rgba(255,77,109,0.3); }
+    .btn-danger:hover { background: rgba(255,77,109,0.25); }
+    .btn-ghost { background: rgba(255,255,255,0.05); color: var(--text-secondary); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); border-color: var(--accent); }
+    .btn-warning { background: rgba(255,184,48,0.15); color: var(--warning); border: 1px solid rgba(255,184,48,0.3); }
+    .btn-warning:hover { background: rgba(255,184,48,0.25); }
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
+    .btn-xs { padding: 4px 8px; font-size: 0.7rem; border-radius: 6px; }
+    .btn-icon { padding: 7px; width: 34px; height: 34px; justify-content: center; }
+
+    /* Layout */
+    .app-layout {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 0;
+      min-height: calc(100vh - 60px);
+    }
+
+    /* Left Panel */
+    .left-panel {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-toolbar {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      background: var(--bg-secondary);
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 0.75rem; }
+    .toolbar-right { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .item-count-badge {
+      background: rgba(108,99,255,0.2);
+      color: var(--accent);
+      border: 1px solid rgba(108,99,255,0.3);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .panel-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
+
+    .items-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Item Card */
+    .item-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .item-card:hover { border-color: rgba(108,99,255,0.4); }
+    .item-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(108,99,255,0.2), 0 4px 24px rgba(108,99,255,0.1); }
+
+    .item-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1rem;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .item-header:hover { background: rgba(255,255,255,0.04); }
+    .item-number {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .item-title-text {
+      flex: 1;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .item-type-badge {
+      background: rgba(0,212,170,0.1);
+      color: var(--accent2);
+      border: 1px solid rgba(0,212,170,0.2);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .item-actions { display: flex; gap: 4px; }
+    .chevron { transition: transform 0.25s; color: var(--text-muted); font-size: 12px; }
+    .chevron.open { transform: rotate(180deg); }
+
+    .item-body {
+      display: none;
+      padding: 1.25rem;
+    }
+    .item-body.open { display: block; }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.875rem;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .required-dot { color: var(--danger); font-size: 10px; }
+    .form-input, .form-select, .form-textarea {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(108,99,255,0.12);
+    }
+    .form-input.error { border-color: var(--danger); }
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b8fa8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+    .form-select option { background: var(--bg-card); color: var(--text-primary); }
+    .form-textarea { resize: vertical; min-height: 70px; font-family: inherit; }
+
+    /* Toggle Switch */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .toggle-wrap { display: flex; align-items: center; gap: 8px; }
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--border);
+      border-radius: 22px;
+      transition: 0.2s;
+    }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .toggle input:checked + .toggle-slider { background: var(--accent); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+    .toggle-label { font-size: 0.82rem; color: var(--text-secondary); font-weight: 500; }
+
+    /* Tags input */
+    .tags-input-wrap {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      min-height: 40px;
+      cursor: text;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .tags-input-wrap:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(108,99,255,0.12);
+    }
+    .tag-chip {
+      background: rgba(108,99,255,0.2);
+      color: var(--accent);
+      border: 1px solid rgba(108,99,255,0.3);
+      padding: 2px 8px 2px 8px;
+      border-radius: 4px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tag-remove {
+      cursor: pointer;
+      color: rgba(108,99,255,0.6);
+      font-size: 12px;
+      line-height: 1;
+      padding: 0 1px;
+      border-radius: 2px;
+    }
+    .tag-remove:hover { color: var(--danger); }
+    .tags-real-input {
+      flex: 1;
+      min-width: 80px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      padding: 2px 4px;
+    }
+    .tags-real-input::placeholder { color: var(--text-muted); }
+    .field-hint { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+    .error-msg { font-size: 0.7rem; color: var(--danger); margin-top: 2px; display: none; }
+    .error-msg.show { display: block; }
+
+    /* Section divider */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 1rem 0 0.75rem;
+    }
+    .section-divider-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .section-divider-line { flex: 1; height: 1px; background: var(--border); }
+
+    /* Right Panel - JSON Preview */
+    .right-panel {
+      background: var(--bg-secondary);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+    }
+    .preview-toolbar {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .preview-title { font-size: 0.88rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+    .live-badge {
+      background: rgba(0,212,170,0.15);
+      color: var(--accent2);
+      border: 1px solid rgba(0,212,170,0.3);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent2);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .preview-actions { display: flex; gap: 0.5rem; }
+    .json-preview-wrap {
+      flex: 1;
+      overflow: auto;
+      padding: 1.25rem;
+    }
+    .json-output {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--text-primary);
+      min-height: 200px;
+      overflow-x: auto;
+    }
+
+    /* JSON Syntax Highlighting */
+    .json-key { color: #79c0ff; }
+    .json-string { color: #a5d6ff; }
+    .json-number { color: #f78166; }
+    .json-bool-true { color: var(--accent2); }
+    .json-bool-false { color: var(--danger); }
+    .json-null { color: var(--text-muted); }
+    .json-bracket { color: var(--accent); font-weight: 700; }
+    .json-comma { color: var(--text-muted); }
+
+    /* Stats */
+    .stats-bar {
+      padding: 0.625rem 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .stat-item { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: var(--text-muted); }
+    .stat-value { color: var(--accent); font-weight: 700; }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      animation: slideInRight 0.3s ease, fadeOut 0.3s ease 2.5s forwards;
+      min-width: 220px;
+      max-width: 320px;
+      pointer-events: auto;
+    }
+    .toast.success { border-color: rgba(0,212,170,0.4); }
+    .toast.error { border-color: rgba(255,77,109,0.4); }
+    .toast.info { border-color: rgba(108,99,255,0.4); }
+    .toast-icon { font-size: 16px; flex-shrink: 0; }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; pointer-events: none; }
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--text-muted);
+    }
+    .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+    .empty-title { font-size: 1rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem; }
+    .empty-sub { font-size: 0.82rem; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 480px;
+      transform: scale(0.95);
+      transition: transform 0.2s;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    }
+    .modal-overlay.open .modal-box { transform: scale(1); }
+    .modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .modal-sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+    .modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem; }
+
+    /* Import dropzone */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(108,99,255,0.05);
+      color: var(--text-secondary);
+    }
+    .dropzone-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+      .right-panel {
+        position: static;
+        height: auto;
+        min-height: 400px;
+        border-top: 1px solid var(--border);
+        border-right: none;
+      }
+    }
+    @media (max-width: 640px) {
+      .header-inner { height: auto; padding: 0.75rem 1rem; flex-wrap: wrap; }
+      .form-grid { grid-template-columns: 1fr; }
+      .panel-toolbar { padding: 0.75rem 1rem; }
+      .items-container { padding: 0.875rem; }
+    }
+    @media (max-width: 480px) {
+      .btn span.btn-label { display: none; }
+    }
+
+    /* Drag handle */
+    .drag-handle {
+      cursor: grab;
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      user-select: none;
+    }
+    .drag-handle:hover { color: var(--text-secondary); background: rgba(255,255,255,0.05); }
+
+    /* Rating stars */
+    .rating-preview {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 3px;
+    }
+    .star { color: var(--warning); font-size: 11px; }
+    .star.empty { color: var(--border); }
+
+    .char-counter {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 2px;
+    }
+
+    /* Highlight new item */
+    @keyframes highlightNew {
+      0% { box-shadow: 0 0 0 0 rgba(108,99,255,0.6); border-color: var(--accent); }
+      50% { box-shadow: 0 0 0 6px rgba(108,99,255,0.1); }
+      100% { box-shadow: none; border-color: var(--border); }
+    }
+    .item-card.new-item { animation: highlightNew 1.5s ease; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-text">Majerc</div>
+        <div class="logo-sub">JSON Maker</div>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" id="importBtn" title="Import JSON File">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="btn-label">Import</span>
+      </button>
+      <button class="btn btn-ghost btn-sm" id="clearAllBtn" title="Clear All">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        <span class="btn-label">Clear</span>
+      </button>
+      <button class="btn btn-ghost btn-sm" id="copyBtn" title="Copy JSON">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span class="btn-label">Copy JSON</span>
+      </button>
+      <button class="btn btn-success btn-sm" id="downloadBtn" title="Download JSON">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="btn-label">Download</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- App Layout -->
+<div class="app-layout">
+
+  <!-- Left Panel: Form Builder -->
+  <div class="left-panel">
+    <div class="panel-toolbar">
+      <div class="toolbar-left">
+        <span class="panel-title">📋 Items</span>
+        <span class="item-count-badge" id="itemCountBadge">0 items</span>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-ghost btn-sm" id="collapseAllBtn" title="Collapse All">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+          <span class="btn-label">Collapse</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="expandAllBtn" title="Expand All">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          <span class="btn-label">Expand</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="addItemBtn">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Item
+        </button>
+      </div>
+    </div>
+
+    <div class="items-container" id="itemsContainer">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">📄</div>
+        <div class="empty-title">No items yet</div>
+        <div class="empty-sub">Click "Add Item" to create your first JSON entry</div>
+        <button class="btn btn-primary" style="margin-top:1.25rem" onclick="addItem()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add First Item
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel: JSON Preview -->
+  <div class="right-panel">
+    <div class="preview-toolbar">
+      <div class="preview-title">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        JSON Preview
+        <span class="live-badge"><span class="live-dot"></span> LIVE</span>
+      </div>
+      <div class="preview-actions">
+        <button class="btn btn-ghost btn-sm" id="copyBtn2" title="Copy JSON">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy
+        </button>
+        <button class="btn btn-success btn-sm" id="downloadBtn2" title="Download JSON">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </button>
+      </div>
+    </div>
+    <div class="json-preview-wrap">
+      <div class="json-output" id="jsonOutput"><span style="color:var(--text-muted)">// Your JSON will appear here...\n[\n\n]</span></div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-item">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        Items: <span class="stat-value" id="statItems">0</span>
+      </div>
+      <div class="stat-item">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Size: <span class="stat-value" id="statSize">0 B</span>
+      </div>
+      <div class="stat-item">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Fields: <span class="stat-value" id="statFields">0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal-box">
+    <div class="modal-title">📥 Import JSON</div>
+    <div class="modal-sub">Upload a JSON file or paste JSON to edit existing data.</div>
+
+    <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+      <div class="dropzone-icon">📂</div>
+      <div style="font-weight:600;margin-bottom:4px;color:var(--text-secondary)">Drop JSON file here or click to browse</div>
+      <div style="font-size:0.75rem">Supports .json files</div>
+      <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
+    </div>
+
+    <div style="display:flex;align-items:center;gap:1rem;margin:1rem 0;">
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+      <span style="font-size:0.75rem;color:var(--text-muted)">OR</span>
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Paste JSON</label>
+      <textarea class="form-textarea" id="pasteJsonInput" placeholder='[{"title":"Example","type":"App"}]' style="min-height:120px;font-family:monospace;font-size:0.78rem"></textarea>
+    </div>
+
+    <div id="importError" style="color:var(--danger);font-size:0.78rem;margin-top:0.5rem;display:none"></div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeImportModal()">Cancel</button>
+      <button class="btn btn-warning" onclick="importPastedJSON()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import & Merge
+      </button>
+      <button class="btn btn-primary" onclick="importPastedJSON(true)">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import & Replace
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<script>
+  // ========================
+  // STATE
+  // ========================
+  let items = [];
+  let nextId = 1;
+
+  const FIELD_CONFIG = [
+    // Group: Core
+    { key: 'title',         label: 'Title',         type: 'text',     required: true,  group: 'core',    placeholder: 'e.g. Televizo' },
+    { key: 'type',          label: 'Type',           type: 'select',   required: false, group: 'core',    options: ['','App','Game','Tool','Plugin','Theme','Module','Extension','Script','Other'] },
+    { key: 'category',      label: 'Category',       type: 'text',     required: false, group: 'core',    placeholder: 'e.g. IPTV' },
+    { key: 'version',       label: 'Version',        type: 'text',     required: false, group: 'core',    placeholder: 'e.g. 1.9.3' },
+    { key: 'author',        label: 'Author',         type: 'text',     required: false, group: 'core',    placeholder: 'e.g. John Doe' },
+    { key: 'publisher',     label: 'Publisher',      type: 'text',     required: false, group: 'core',    placeholder: 'e.g. Acme Corp' },
+    // Group: Content
+    { key: 'description',   label: 'Description',    type: 'textarea', required: false, group: 'content', placeholder: 'Short description...', maxLength: 500 },
+    { key: 'thumbnail',     label: 'Thumbnail URL',  type: 'url',      required: false, group: 'content', placeholder: 'https://...' },
+    { key: 'banner',        label: 'Banner URL',     type: 'url',      required: false, group: 'content', placeholder: 'https://...' },
+    // Group: Stats
+    { key: 'rating',        label: 'Rating',         type: 'number',   required: false, group: 'stats',   placeholder: '0.0–5.0', min: 0, max: 5, step: 0.1 },
+    { key: 'votes',         label: 'Votes',          type: 'number',   required: false, group: 'stats',   placeholder: 'e.g. 83551', min: 0, step: 1 },
+    { key: 'premium',       label: 'Premium',        type: 'toggle',   required: false, group: 'stats' },
+    { key: 'featured',      label: 'Featured',       type: 'toggle',   required: false, group: 'stats' },
+    { key: 'size',          label: 'Size',           type: 'text',     required: false, group: 'stats',   placeholder: 'e.g. 24 MB' },
+    { key: 'language',      label: 'Language',       type: 'text',     required: false, group: 'stats',   placeholder: 'e.g. English' },
+    // Group: Tags
+    { key: 'tags',          label: 'Tags',           type: 'tags',     required: false, group: 'tags',    placeholder: 'Type tag + Enter' },
+    // Group: Links
+    { key: 'website',       label: 'Website',        type: 'url',      required: false, group: 'links',   placeholder: 'https://...' },
+    { key: 'download_link', label: 'Download Link',  type: 'url',      required: false, group: 'links',   placeholder: 'https://...' },
+    { key: 'preview_link',  label: 'Preview Link',   type: 'url',      required: false, group: 'links',   placeholder: 'https://...' },
+    { key: 'github',        label: 'GitHub',         type: 'url',      required: false, group: 'links',   placeholder: 'https://github.com/...' },
+    // Group: Meta
+    { key: 'license',       label: 'License',        type: 'select',   required: false, group: 'meta',    options: ['','MIT','Apache 2.0','GPL-3.0','GPL-2.0','BSD-2-Clause','BSD-3-Clause','MPL-2.0','LGPL-3.0','AGPL-3.0','ISC','CC0-1.0','Proprietary','Other'] },
+    { key: 'release_date',  label: 'Release Date',   type: 'date',     required: false, group: 'meta' },
+    { key: 'last_updated',  label: 'Last Updated',   type: 'date',     required: false, group: 'meta' },
+  ];
+
+  const GROUP_LABELS = {
+    core: '📦 Core Information',
+    content: '🖼️ Content & Media',
+    stats: '📊 Stats & Flags',
+    tags: '🏷️ Tags',
+    links: '🔗 Links',
+    meta: '🗓️ Metadata',
+  };
+
+  // ========================
+  // ITEM MANAGEMENT
+  // ========================
+  function addItem(data = null) {
+    const id = nextId++;
+    const item = { id, data: data || {}, open: true, tags: [] };
+    if (data && data.tags && Array.isArray(data.tags)) {
+      item.tags = [...data.tags];
+    }
+    items.push(item);
+    renderItem(item, true);
+    updateBadge();
+    updateJSON();
+    return item;
+  }
+
+  function removeItem(id) {
+    items = items.filter(i => i.id !== id);
+    const el = document.getElementById(`item-${id}`);
+    if (el) {
+      el.style.transition = 'opacity 0.2s, transform 0.2s';
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(-20px)';
+      setTimeout(() => el.remove(), 200);
+    }
+    updateBadge();
+    updateJSON();
+    showEmptyIfNeeded();
+  }
+
+  function duplicateItem(id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    const newData = collectItemData(id);
+    newData.title = (newData.title || '') + ' (Copy)';
+    addItem(newData);
+    showToast('Item duplicated!', 'success', '📋');
+  }
+
+  function toggleItem(id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    item.open = !item.open;
+    const body = document.getElementById(`body-${id}`);
+    const chevron = document.getElementById(`chevron-${id}`);
+    const card = document.getElementById(`item-${id}`);
+    body.classList.toggle('open', item.open);
+    chevron.classList.toggle('open', item.open);
+    card.classList.toggle('active', item.open);
+  }
+
+  function collapseAll() {
+    items.forEach(item => {
+      item.open = false;
+      const body = document.getElementById(`body-${item.id}`);
+      const chevron = document.getElementById(`chevron-${item.id}`);
+      const card = document.getElementById(`item-${item.id}`);
+      if (body) body.classList.remove('open');
+      if (chevron) chevron.classList.remove('open');
+      if (card) card.classList.remove('active');
+    });
+  }
+
+  function expandAll() {
+    items.forEach(item => {
+      item.open = true;
+      const body = document.getElementById(`body-${item.id}`);
+      const chevron = document.getElementById(`chevron-${item.id}`);
+      const card = document.getElementById(`item-${item.id}`);
+      if (body) body.classList.add('open');
+      if (chevron) chevron.classList.add('open');
+      if (card) card.classList.add('active');
+    });
+  }
+
+  // ========================
+  // RENDER
+  // ========================
+  function renderItem(item, isNew = false) {
+    const container = document.getElementById('itemsContainer');
+    const emptyState = document.getElementById('emptyState');
+    emptyState.style.display = 'none';
+
+    const el = document.createElement('div');
+    el.className = 'item-card' + (item.open ? ' active' : '') + (isNew ? ' new-item' : '');
+    el.id = `item-${item.id}`;
+
+    const index = items.findIndex(i => i.id === item.id) + 1;
+    const titleVal = item.data.title || 'Untitled';
+    const typeVal = item.data.type || '';
+
+    el.innerHTML = `
+      <div class="item-header" onclick="toggleItem(${item.id})">
+        <span class="item-number">${index}</span>
+        <span class="item-title-text" id="header-title-${item.id}">${escapeHTML(titleVal)}</span>
+        ${typeVal ? `<span class="item-type-badge" id="header-type-${item.id}">${escapeHTML(typeVal)}</span>` : `<span class="item-type-badge" id="header-type-${item.id}" style="display:none"></span>`}
+        <div class="item-actions" onclick="event.stopPropagation()">
+          <button class="btn btn-ghost btn-xs" onclick="duplicateItem(${item.id})" title="Duplicate">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <button class="btn btn-danger btn-xs" onclick="removeItem(${item.id})" title="Remove">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <span class="chevron ${item.open ? 'open' : ''}" id="chevron-${item.id}">▼</span>
+      </div>
+      <div class="item-body ${item.open ? 'open' : ''}" id="body-${item.id}">
+        ${renderForm(item)}
+      </div>
+    `;
+
+    container.appendChild(el);
+
+    // Init tags
+    initTagsInput(item.id, item.tags || []);
+    // Init change listeners
+    initFieldListeners(item.id);
+  }
+
+  function renderForm(item) {
+    const groups = [...new Set(FIELD_CONFIG.map(f => f.group))];
+    let html = '';
+    groups.forEach(group => {
+      const fields = FIELD_CONFIG.filter(f => f.group === group);
+      html += `<div class="section-divider"><span class="section-divider-label">${GROUP_LABELS[group]}</span><div class="section-divider-line"></div></div>`;
+      html += '<div class="form-grid">';
+      fields.forEach(field => {
+        html += renderField(field, item);
+      });
+      html += '</div>';
+    });
+    return html;
+  }
+
+  function renderField(field, item) {
+    const val = item.data[field.key] !== undefined ? item.data[field.key] : '';
+    const id = `f_${item.id}_${field.key}`;
+    const isToggle = field.type === 'toggle';
+    const isTags = field.type === 'tags';
+    const isTextarea = field.type === 'textarea';
+    const isFullWidth = ['description','thumbnail','banner','website','download_link','preview_link','github','tags'].includes(field.key);
+
+    let inputHTML = '';
+    if (isToggle) {
+      const checked = val === true ? 'checked' : '';
+      inputHTML = `
+        <div class="toggle-row">
+          <label class="toggle-wrap">
+            <label class="toggle">
+              <input type="checkbox" id="${id}" data-key="${field.key}" data-itemid="${item.id}" ${checked} />
+              <span class="toggle-slider"></span>
+            </label>
+            <span class="toggle-label">${val === true ? 'Yes' : 'No'}</span>
+          </label>
+        </div>`;
+    } else if (isTags) {
+      inputHTML = `
+        <div class="tags-input-wrap" id="tags-wrap-${item.id}" onclick="document.getElementById('tags-input-${item.id}').focus()">
+          <input type="text" class="tags-real-input" id="tags-input-${item.id}" placeholder="${field.placeholder || 'Type and press Enter'}" />
+        </div>
+        <div class="field-hint">Press Enter or comma to add a tag</div>`;
+    } else if (field.type === 'select') {
+      const options = field.options.map(o => `<option value="${o}" ${val === o ? 'selected' : ''}>${o || '— Select —'}</option>`).join('');
+      inputHTML = `<select class="form-select" id="${id}" data-key="${field.key}" data-itemid="${item.id}">${options}</select>`;
+    } else if (isTextarea) {
+      inputHTML = `
+        <textarea class="form-textarea" id="${id}" data-key="${field.key}" data-itemid="${item.id}" placeholder="${field.placeholder || ''}" maxlength="${field.maxLength || 9999}">${escapeHTML(String(val))}</textarea>
+        ${field.maxLength ? `<div class="char-counter"><span id="cc-${id}">0</span>/${field.maxLength}</div>` : ''}`;
+    } else {
+      const typeAttr = field.type === 'url' ? 'text' : field.type;
+      const minAttr = field.min !== undefined ? `min="${field.min}"` : '';
+      const maxAttr = field.max !== undefined ? `max="${field.max}"` : '';
+      const stepAttr = field.step !== undefined ? `step="${field.step}"` : '';
+      inputHTML = `<input type="${typeAttr}" class="form-input ${field.required ? 'required-field' : ''}" id="${id}" data-key="${field.key}" data-itemid="${item.id}" placeholder="${field.placeholder || ''}" value="${escapeHTML(String(val))}" ${minAttr} ${maxAttr} ${stepAttr} />`;
+    }
+
+    return `
+      <div class="form-group ${isFullWidth ? 'full' : ''}">
+        <label class="form-label" for="${id}">
+          ${field.label}
+          ${field.required ? '<span class="required-dot">●</span>' : ''}
+        </label>
+        ${inputHTML}
+        <div class="error-msg" id="err-${id}">This field is required</div>
+        ${field.key === 'rating' ? `<div class="rating-preview" id="stars-${item.id}"></div>` : ''}
+      </div>`;
+  }
+
+  function updateItemNumbers() {
+    items.forEach((item, idx) => {
+      const numEl = document.querySelector(`#item-${item.id} .item-number`);
+      if (numEl) numEl.textContent = idx + 1;
+    });
+  }
+
+  // ========================
+  // FIELD LISTENERS
+  // ========================
+  function initFieldListeners(itemId) {
+    const body = document.getElementById(`body-${itemId}`);
+    if (!body) return;
+
+    FIELD_CONFIG.forEach(field => {
+      const id = `f_${itemId}_${field.key}`;
+      const el = document.getElementById(id);
+      if (!el) return;
+
+      if (field.type === 'toggle') {
+        el.addEventListener('change', () => {
+          const label = el.parentElement.querySelector('.toggle-label');
+          if (label) label.textContent = el.checked ? 'Yes' : 'No';
+          onFieldChange(itemId);
+        });
+      } else if (field.type === 'textarea' && field.maxLength) {
+        const counter = document.getElementById(`cc-${id}`);
+        el.addEventListener('input', () => {
+          if (counter) counter.textContent = el.value.length;
+          onFieldChange(itemId);
+        });
+        if (counter) counter.textContent = el.value.length;
+      } else {
+        el.addEventListener('input', () => onFieldChange(itemId));
+        el.addEventListener('change', () => onFieldChange(itemId));
+      }
+
+      // Rating stars preview
+      if (field.key === 'rating') {
+        el.addEventListener('input', () => updateStars(itemId, parseFloat(el.value) || 0));
+        updateStars(itemId, parseFloat(el.value) || 0);
+      }
+    });
+  }
+
+  function updateStars(itemId, rating) {
+    const container = document.getElementById(`stars-${itemId}`);
+    if (!container) return;
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+      html += `<span class="star ${i <= Math.round(rating) ? '' : 'empty'}">★</span>`;
+    }
+    if (rating) html += `<span style="font-size:0.7rem;color:var(--text-muted);margin-left:4px">${rating.toFixed(1)}</span>`;
+    container.innerHTML = html;
+  }
+
+  function onFieldChange(itemId) {
+    const item = items.find(i => i.id === itemId);
+    if (!item) return;
+    item.data = collectItemData(itemId);
+    // Update header
+    const titleEl = document.getElementById(`header-title-${itemId}`);
+    const typeEl = document.getElementById(`header-type-${itemId}`);
+    if (titleEl) titleEl.textContent = item.data.title || 'Untitled';
+    if (typeEl) {
+      typeEl.textContent = item.data.type || '';
+      typeEl.style.display = item.data.type ? '' : 'none';
+    }
+    updateJSON();
+  }
+
+  // ========================
+  // DATA COLLECTION
+  // ========================
+  function collectItemData(itemId) {
+    const item = items.find(i => i.id === itemId);
+    const data = {};
+    FIELD_CONFIG.forEach(field => {
+      if (field.type === 'tags') {
+        if (item.tags && item.tags.length > 0) {
+          data.tags = [...item.tags];
+        }
+        return;
+      }
+      const id = `f_${itemId}_${field.key}`;
+      const el = document.getElementById(id);
+      if (!el) return;
+
+      if (field.type === 'toggle') {
+        data[field.key] = el.checked;
+      } else if (field.type === 'number') {
+        const v = el.value.trim();
+        if (v !== '') {
+          const n = field.step === 1 ? parseInt(v) : parseFloat(v);
+          if (!isNaN(n)) data[field.key] = n;
+        }
+      } else {
+        const v = el.value.trim();
+        if (v !== '') data[field.key] = v;
+      }
+    });
+    return data;
+  }
+
+  function collectAllData() {
+    return items.map(item => {
+      item.data = collectItemData(item.id);
+      return item.data;
+    });
+  }
+
+  // ========================
+  // TAGS INPUT
+  // ========================
+  function initTagsInput(itemId, initialTags = []) {
+    const item = items.find(i => i.id === itemId);
+    if (!item) return;
+    item.tags = [...initialTags];
+
+    const wrap = document.getElementById(`tags-wrap-${itemId}`);
+    const input = document.getElementById(`tags-input-${itemId}`);
+    if (!wrap || !input) return;
+
+    // Render initial tags
+    renderTags(itemId);
+
+    input.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ',') && input.value.trim()) {
+        e.preventDefault();
+        addTag(itemId, input.value.trim().replace(/,/g, ''));
+        input.value = '';
+      }
+      if (e.key === 'Backspace' && !input.value && item.tags.length > 0) {
+        removeTag(itemId, item.tags.length - 1);
+      }
+    });
+    input.addEventListener('blur', () => {
+      if (input.value.trim()) {
+        addTag(itemId, input.value.trim());
+        input.value = '';
+      }
+    });
+  }
+
+  function addTag(itemId, tag) {
+    const item = items.find(i => i.id === itemId);
+    if (!item) return;
+    tag = tag.trim();
+    if (!tag || item.tags.includes(tag)) return;
+    item.tags.push(tag);
+    renderTags(itemId);
+    onFieldChange(itemId);
+  }
+
+  function removeTag(itemId, index) {
+    const item = items.find(i => i.id === itemId);
+    if (!item) return;
+    item.tags.splice(index, 1);
+    renderTags(itemId);
+    onFieldChange(itemId);
+  }
+
+  function renderTags(itemId) {
+    const item = items.find(i => i.id === itemId);
+    const wrap = document.getElementById(`tags-wrap-${itemId}`);
+    const input = document.getElementById(`tags-input-${itemId}`);
+    if (!wrap || !input || !item) return;
+    // Remove old chips
+    wrap.querySelectorAll('.tag-chip').forEach(c => c.remove());
+    // Re-insert before input
+    item.tags.forEach((tag, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'tag-chip';
+      chip.innerHTML = `${escapeHTML(tag)} <span class="tag-remove" onclick="removeTag(${itemId}, ${idx})">×</span>`;
+      wrap.insertBefore(chip, input);
+    });
+  }
+
+  // ========================
+  // JSON GENERATION
+  // ========================
+  function generateJSON() {
+    const data = collectAllData();
+    return JSON.stringify(data, null, 2);
+  }
+
+  function updateJSON() {
+    const data = collectAllData();
+    const jsonStr = JSON.stringify(data, null, 2);
+    document.getElementById('jsonOutput').innerHTML = highlightJSON(jsonStr);
+
+    // Stats
+    const bytes = new TextEncoder().encode(jsonStr).length;
+    document.getElementById('statItems').textContent = data.length;
+    document.getElementById('statSize').textContent = formatBytes(bytes);
+    const totalFields = data.reduce((acc, item) => acc + Object.keys(item).length, 0);
+    document.getElementById('statFields').textContent = totalFields;
+  }
+
+  function highlightJSON(json) {
+    return json
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, match => {
+        if (/^"/.test(match)) {
+          if (/:$/.test(match)) {
+            return `<span class="json-key">${match}</span>`;
+          }
+          return `<span class="json-string">${match}</span>`;
+        }
+        if (/true/.test(match)) return `<span class="json-bool-true">${match}</span>`;
+        if (/false/.test(match)) return `<span class="json-bool-false">${match}</span>`;
+        if (/null/.test(match)) return `<span class="json-null">${match}</span>`;
+        return `<span class="json-number">${match}</span>`;
+      })
+      .replace(/(\[|\]|\{|\})/g, '<span class="json-bracket">$1</span>');
+  }
+
+  // ========================
+  // VALIDATION
+  // ========================
+  function validateAll() {
+    let valid = true;
+    items.forEach(item => {
+      FIELD_CONFIG.filter(f => f.required).forEach(field => {
+        const id = `f_${item.id}_${field.key}`;
+        const el = document.getElementById(id);
+        const errEl = document.getElementById(`err-${id}`);
+        if (el && errEl) {
+          if (!el.value.trim()) {
+            el.classList.add('error');
+            errEl.classList.add('show');
+            valid = false;
+            // Expand item if closed
+            if (!item.open) toggleItem(item.id);
+          } else {
+            el.classList.remove('error');
+            errEl.classList.remove('show');
+          }
+        }
+      });
+    });
+    return valid;
+  }
+
+  // ========================
+  // COPY & DOWNLOAD
+  // ========================
+  function copyJSON() {
+    const json = generateJSON();
+    if (!json || json === '[]') {
+      showToast('Nothing to copy yet!', 'error', '⚠️');
+      return;
+    }
+    navigator.clipboard.writeText(json).then(() => {
+      showToast('JSON copied to clipboard!', 'success', '✅');
+    }).catch(() => {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = json;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('JSON copied!', 'success', '✅');
+    });
+  }
+
+  function downloadJSON() {
+    const json = generateJSON();
+    if (!json || json === '[]') {
+      showToast('Nothing to download yet!', 'error', '⚠️');
+      return;
+    }
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'resources.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('resources.json downloaded!', 'success', '⬇️');
+  }
+
+  // ========================
+  // IMPORT
+  // ========================
+  function openImportModal() {
+    document.getElementById('importModal').classList.add('open');
+    document.getElementById('pasteJsonInput').value = '';
+    document.getElementById('importError').style.display = 'none';
+  }
+
+  function closeImportModal() {
+    document.getElementById('importModal').classList.remove('open');
+  }
+
+  function importPastedJSON(replace = false) {
+    const input = document.getElementById('pasteJsonInput').value.trim();
+    const errEl = document.getElementById('importError');
+    let data;
+    try {
+      data = JSON.parse(input);
+    } catch (e) {
+      errEl.textContent = '❌ Invalid JSON: ' + e.message;
+      errEl.style.display = 'block';
+      return;
+    }
+    if (!Array.isArray(data)) {
+      errEl.textContent = '❌ JSON must be an array [...]';
+      errEl.style.display = 'block';
+      return;
+    }
+    loadData(data, replace);
+    closeImportModal();
+  }
+
+  function loadData(data, replace = true) {
+    if (replace) {
+      clearAll(false);
+    }
+    data.forEach(itemData => {
+      if (typeof itemData === 'object' && itemData !== null) {
+        addItem(itemData);
+      }
+    });
+    updateJSON();
+    showToast(`Imported ${data.length} item(s)!`, 'success', '📥');
+  }
+
+  function handleFileImport(file) {
+    if (!file || !file.name.endsWith('.json')) {
+      showToast('Please select a valid .json file', 'error', '⚠️');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!Array.isArray(data)) throw new Error('JSON must be an array');
+        document.getElementById('pasteJsonInput').value = e.target.result;
+        document.getElementById('importError').style.display = 'none';
+        showToast('File loaded! Choose import mode below.', 'info', '📂');
+      } catch (err) {
+        document.getElementById('importError').textContent = '❌ ' + err.message;
+        document.getElementById('importError').style.display = 'block';
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ========================
+  // CLEAR ALL
+  // ========================
+  function clearAll(confirm_ = true) {
+    if (confirm_ && items.length > 0) {
+      if (!confirm(`Clear all ${items.length} item(s)? This cannot be undone.`)) return;
+    }
+    items = [];
+    nextId = 1;
+    document.getElementById('itemsContainer').innerHTML = '';
+    showEmptyIfNeeded();
+    updateBadge();
+    updateJSON();
+    if (confirm_) showToast('All items cleared', 'info', '🗑️');
+  }
+
+  // ========================
+  // HELPERS
+  // ========================
+  function showEmptyIfNeeded() {
+    const empty = document.getElementById('emptyState');
+    const container = document.getElementById('itemsContainer');
+    if (items.length === 0) {
+      container.appendChild(empty);
+      empty.style.display = 'block';
+    } else {
+      empty.style.display = 'none';
+    }
+  }
+
+  function updateBadge() {
+    const badge = document.getElementById('itemCountBadge');
+    badge.textContent = items.length === 1 ? '1 item' : `${items.length} items`;
+    updateItemNumbers();
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg, type = 'info', icon = 'ℹ️') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+
+  // ========================
+  // EVENT BINDINGS
+  // ========================
+  document.getElementById('addItemBtn').addEventListener('click', () => {
+    addItem();
+    showToast('New item added', 'success', '✨');
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', copyJSON);
+  document.getElementById('copyBtn2').addEventListener('click', copyJSON);
+  document.getElementById('downloadBtn').addEventListener('click', downloadJSON);
+  document.getElementById('downloadBtn2').addEventListener('click', downloadJSON);
+  document.getElementById('importBtn').addEventListener('click', openImportModal);
+  document.getElementById('clearAllBtn').addEventListener('click', () => clearAll(true));
+  document.getElementById('collapseAllBtn').addEventListener('click', collapseAll);
+  document.getElementById('expandAllBtn').addEventListener('click', expandAll);
+
+  // Modal close on outside click
+  document.getElementById('importModal').addEventListener('click', function(e) {
+    if (e.target === this) closeImportModal();
+  });
+
+  // File input
+  document.getElementById('fileInput').addEventListener('change', e => {
+    handleFileImport(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  // Drag & drop
+  const dropzone = document.getElementById('dropzone');
+  dropzone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropzone.classList.add('dragover');
+  });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    handleFileImport(e.dataTransfer.files[0]);
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      addItem();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'c' && e.shiftKey) {
+      e.preventDefault();
+      copyJSON();
+    }
+    if (e.key === 'Escape') closeImportModal();
+  });
+
+  // ========================
+  // INIT
+  // ========================
+  showEmptyIfNeeded();
+  updateJSON();
+  updateBadge();
+</script>
+</body>
+</html>
